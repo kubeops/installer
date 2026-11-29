@@ -1362,6 +1362,20 @@ properties:
         - enabled
         - placement
         type: object
+      traffic:
+        description: 'Traffic objects the herds render per site. Each one lets the
+          OCM work agent on
+
+          the Member spokes apply that kind; leave them off unless a herd uses it.'
+        properties:
+          gslb:
+            description: 'Herds set traffic.gslb: the work agent may apply k8gb Gslbs.'
+            type: boolean
+          httpRoute:
+            description: 'Herds set traffic.httpRoute: the work agent may apply Gateway
+              API HTTPRoutes.'
+            type: boolean
+        type: object
     type: object
   fullnameOverride:
     type: string

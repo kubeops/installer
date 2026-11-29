@@ -127,6 +127,13 @@ features:
     placement:
       create: true
       name: global
+  # Traffic objects the herds render per site. A stock klusterlet's work agent is
+  # forbidden to apply them, so each one, when on, grants the work agent on every
+  # Member spoke that kind (via the OCM placement above). Leave them off unless a
+  # herd sets traffic.httpRoute or traffic.gslb.
+  traffic:
+    httpRoute: false
+    gslb: false
 
 # The maximum number of concurrent reconciles which can be run
 maxConcurrentReconciles: 0

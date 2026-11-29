@@ -133,6 +133,19 @@ type CattleSetGateAgent struct {
 type CattleSetFeatures struct {
 	// +optional
 	Ocm OCMSpec `json:"ocm"`
+	// Traffic objects the herds render per site. Each one lets the OCM work agent on
+	// the Member spokes apply that kind; leave them off unless a herd uses it.
+	// +optional
+	Traffic CattleSetTraffic `json:"traffic"`
+}
+
+type CattleSetTraffic struct {
+	// Herds set traffic.httpRoute: the work agent may apply Gateway API HTTPRoutes.
+	// +optional
+	HttpRoute bool `json:"httpRoute"`
+	// Herds set traffic.gslb: the work agent may apply k8gb Gslbs.
+	// +optional
+	Gslb bool `json:"gslb"`
 }
 
 type CattleSetApiserver struct {
