@@ -29,7 +29,8 @@ spec:
     namespace: {{ .Release.Namespace }}
     name: {{ include "kube-ui-server.fullname" . }}
   caBundle: {{ $caCrt }}
-  groupPriorityMinimum: {{ .Values.apiserver.groupPriorityMinimum }}
+  # Below OpenShift's project.openshift.io (9900), so that `oc get project` keeps resolving to OpenShift projects.
+  groupPriorityMinimum: 1000
   versionPriority: {{ .Values.apiserver.versionPriority }}
 ---
 apiVersion: apiregistration.k8s.io/v1
