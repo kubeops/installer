@@ -2,8 +2,8 @@ apiVersion: v2
 name: sidekick
 description: A Helm chart for Sidekick Operator by AppsCode
 type: application
-version: v2026.7.10
-appVersion: v0.0.16
+version: v2026.12.9
+appVersion: v0.0.17
 kubeVersion: ">=1.26.0-0"
 annotations:
   charts.openshift.io/name: sidekick
