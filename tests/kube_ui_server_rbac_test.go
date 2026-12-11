@@ -18,6 +18,7 @@ package main
 
 import (
 	"bytes"
+	"os"
 	"os/exec"
 	"path/filepath"
 	"slices"
@@ -41,7 +42,15 @@ func Test_KubeUIServerRBAC(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	cmd := exec.Command("helm", "template", "kube-ui-server", filepath.Join(dir, "charts", "kube-ui-server"),
+	chart := filepath.Join(dir, "charts", "kube-ui-server")
+	if _, err := os.Stat(filepath.Join(chart, "charts")); os.IsNotExist(err) {
+		// same as hack/scripts/update-chart-dependencies.sh; uses Chart.lock and does not rewrite it
+		if out, err := exec.Command("helm", "dependency", "build", chart).CombinedOutput(); err != nil {
+			t.Fatalf("helm dependency build %s: %v: %s", chart, err, out)
+		}
+	}
+
+	cmd := exec.Command("helm", "template", "kube-ui-server", chart,
 		"--namespace", "kubeops",
 		"--api-versions", "monitoring.coreos.com/v1/ServiceMonitor",
 		"--api-versions", "admissionregistration.k8s.io/v1/ValidatingAdmissionPolicy",
@@ -62,11 +71,17 @@ func Test_KubeUIServerRBAC(t *testing.T) {
 		} `json:"metadata"`
 		Rules []rbac.PolicyRule `json:"rules"`
 		Spec  struct {
-			Endpoints []map[string]any `json:"endpoints"`
+			Endpoints       []map[string]any `json:"endpoints"`
+			PolicyName      string           `json:"policyName"`
+			MatchConditions []struct {
+				Expression string `json:"expression"`
+			} `json:"matchConditions"`
 		} `json:"spec"`
 	}
 
 	kinds := map[string]bool{}
+	granted := map[string][]rbac.PolicyRule{} // kind/namespace -> rules bound to the server
+	var policyName, bindingPolicy string
 	for _, doc := range strings.Split(string(out), "\n---") {
 		var obj object
 		if err := yaml.Unmarshal([]byte(doc), &obj); err != nil {
@@ -89,10 +104,20 @@ func Test_KubeUIServerRBAC(t *testing.T) {
 			for _, r := range obj.Rules {
 				checkRule(t, name, obj.Kind, r)
 			}
+			key := obj.Kind + "/" + obj.Metadata.Namespace
+			granted[key] = append(granted[key], obj.Rules...)
 		case "Secret":
 			if obj.Type == "kubernetes.io/service-account-token" {
 				t.Errorf("%s: chart must not create a service account token Secret", name)
 			}
+		case "ValidatingAdmissionPolicy":
+			policyName = obj.Metadata.Name
+			const want = "request.userInfo.username == 'system:serviceaccount:kubeops:kube-ui-server'"
+			if len(obj.Spec.MatchConditions) != 1 || obj.Spec.MatchConditions[0].Expression != want {
+				t.Errorf("%s: matchConditions must be exactly %q, got %+v", name, want, obj.Spec.MatchConditions)
+			}
+		case "ValidatingAdmissionPolicyBinding":
+			bindingPolicy = obj.Spec.PolicyName
 		case "ServiceMonitor":
 			for _, ep := range obj.Spec.Endpoints {
 				for _, k := range []string{"authorization", "bearerTokenSecret", "bearerTokenFile"} {
@@ -109,6 +134,49 @@ func Test_KubeUIServerRBAC(t *testing.T) {
 			t.Errorf("rendered chart has no %s", k)
 		}
 	}
+	if policyName == "" || bindingPolicy != policyName {
+		t.Errorf("ValidatingAdmissionPolicyBinding policyName %q does not match the policy %q", bindingPolicy, policyName)
+	}
+
+	// Permissions the kube-ui-server code uses; removing one breaks the server at runtime.
+	for _, need := range []struct {
+		where, group, resource, verb, name string
+	}{
+		{"ClusterRole/", "authorization.k8s.io", "subjectaccessreviews", "create", ""},
+		{"ClusterRole/", "authorization.k8s.io", "localsubjectaccessreviews", "create", ""},
+		{"ClusterRole/", "scanner.appscode.com", "imagescanrequests", "create", ""},
+		{"ClusterRole/", "ui.openviz.dev", "dashboardgroups", "create", ""},
+		{"ClusterRole/", "meta.k8s.appscode.com", "renderdashboards", "create", ""},
+		{"ClusterRole/", "", "secrets", "create", ""},
+		{"ClusterRole/", "", "secrets", "list", ""},
+		{"ClusterRole/", "", "secrets", "patch", licenseSecretName},
+		{"ClusterRole/", "cluster.open-cluster-management.io", "clusterclaims", "create", ""},
+		{"ClusterRole/", "cluster.open-cluster-management.io", "clusterclaims", "patch", "features.ace.info"},
+		{"ClusterRole/", "", "users", "impersonate", ""},
+		{"ClusterRole/", "", "groups", "impersonate", ""},
+		{"ClusterRole/", "apps", "deployments", "list", ""},
+		{"Role/kubeops", "", "configmaps", "create", ""},
+		{"Role/kubeops", "", "configmaps", "patch", ""},
+		{"Role/kubeops", "", "configmaps", "delete", ""},
+		{"Role/kubeops", "", "pods", "deletecollection", ""},
+		{"Role/kube-public", "", "configmaps", "create", ""},
+		{"Role/kube-public", "", "configmaps", "patch", "ace-info"},
+	} {
+		if !allows(granted[need.where], need.group, need.resource, need.verb, need.name) {
+			t.Errorf("%s: missing %s %s.%s %s", need.where, need.verb, need.resource, need.group, need.name)
+		}
+	}
+}
+
+func allows(rules []rbac.PolicyRule, group, resource, verb, name string) bool {
+	match := func(list []string, v string) bool { return slices.Contains(list, v) || slices.Contains(list, "*") }
+	for _, r := range rules {
+		if match(r.APIGroups, group) && match(r.Resources, resource) && match(r.Verbs, verb) &&
+			(len(r.ResourceNames) == 0 || slices.Contains(r.ResourceNames, name)) {
+			return true
+		}
+	}
+	return false
 }
 
 func checkRule(t *testing.T, name, kind string, r rbac.PolicyRule) {
