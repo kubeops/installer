@@ -1,0 +1,47 @@
+{{- if .Capabilities.APIVersions.Has "admissionregistration.k8s.io/v1/ValidatingAdmissionPolicy" }}
+{{- $sa := printf "system:serviceaccount:%s:%s" .Release.Namespace (include "kube-ui-server.serviceAccountName" .) }}
+# RBAC cannot limit create by name. This policy limits the Secrets kube-ui-server
+# may write to the offline license Secret and stops it from using the
+# exec, attach, port-forward and proxy subresources its read access matches.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: {{ include "kube-ui-server.fullname" . }}-guard
+  labels:
+    {{- include "kube-ui-server.labels" . | nindent 4 }}
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+    - apiGroups: [""]
+      apiVersions: ["v1"]
+      operations: ["CREATE", "UPDATE"]
+      resources: ["secrets"]
+    - apiGroups: [""]
+      apiVersions: ["v1"]
+      operations: ["CONNECT"]
+      resources: ["pods/exec", "pods/attach", "pods/portforward", "pods/proxy", "services/proxy", "nodes/proxy"]
+  matchConditions:
+  - name: is-kube-ui-server
+    expression: request.userInfo.username == {{ $sa | squote }}
+  validations:
+  - expression: request.operation != 'CONNECT'
+    message: kube-ui-server may not exec, attach, port-forward or proxy
+    reason: Forbidden
+  - expression: >-
+      request.operation == 'CONNECT' ||
+      (object.metadata.name == 'license-proxyserver-licenses' &&
+      (!has(object.type) || object.type == 'Opaque'))
+    message: kube-ui-server may only write the Opaque Secret license-proxyserver-licenses
+    reason: Forbidden
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: {{ include "kube-ui-server.fullname" . }}-guard
+  labels:
+    {{- include "kube-ui-server.labels" . | nindent 4 }}
+spec:
+  policyName: {{ include "kube-ui-server.fullname" . }}-guard
+  validationActions: ["Deny"]
+{{- end }}
