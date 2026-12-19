@@ -87,7 +87,8 @@ type ScannerSpec struct {
 	Grafana            ObjectReference          `json:"grafana"`
 	Nats               ScannerNATS              `json:"nats"`
 	// +optional
-	License      string           `json:"license"`
+	License string `json:"license"`
+	// +optional
 	LicenseRoles LicenseRolesSpec `json:"licenseRoles"`
 	// +optional
 	Distro shared.DistroSpec `json:"distro"`

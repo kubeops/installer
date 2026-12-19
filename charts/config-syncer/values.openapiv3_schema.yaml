@@ -2124,7 +2124,6 @@ required:
 - config
 - image
 - imagePullPolicy
-- licenseRoles
 - registryFQDN
 - replicaCount
 - serviceAccount

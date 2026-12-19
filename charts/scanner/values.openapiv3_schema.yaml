@@ -3239,7 +3239,6 @@ required:
 - grafana
 - imagePullPolicy
 - kine
-- licenseRoles
 - monitoring
 - nats
 - persistence
