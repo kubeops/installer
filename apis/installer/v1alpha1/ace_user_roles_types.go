@@ -50,6 +50,8 @@ type AceUserRolesSpec struct {
 	EnableClusterRoles UserClusterRoles `json:"enableClusterRoles"`
 	//+optional
 	Annotations map[string]string `json:"annotations"`
+	//+optional
+	LicenseRoleAnnotations map[string]string `json:"licenseRoleAnnotations"`
 }
 
 type UserClusterRoles struct {

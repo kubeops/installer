@@ -2746,6 +2746,13 @@ properties:
     type: object
   license:
     type: string
+  licenseRoles:
+    properties:
+      create:
+        type: boolean
+    required:
+    - create
+    type: object
   logLevel:
     format: int32
     type: integer
@@ -3232,6 +3239,7 @@ required:
 - grafana
 - imagePullPolicy
 - kine
+- licenseRoles
 - monitoring
 - nats
 - persistence

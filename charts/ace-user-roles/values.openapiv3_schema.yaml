@@ -54,6 +54,10 @@ properties:
     type: object
   fullnameOverride:
     type: string
+  licenseRoleAnnotations:
+    additionalProperties:
+      type: string
+    type: object
   nameOverride:
     type: string
 required:
