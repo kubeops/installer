@@ -58,9 +58,11 @@ type ConfigSyncerSpec struct {
 	// +optional
 	License string `json:"license"`
 	// +optional
-	Mode            LicenseMode `json:"mode"`
-	Image           Container   `json:"image"`
-	ImagePullPolicy string      `json:"imagePullPolicy"`
+	Mode LicenseMode `json:"mode"`
+	// +optional
+	LicenseRoles    LicenseRolesSpec `json:"licenseRoles"`
+	Image           Container        `json:"image"`
+	ImagePullPolicy string           `json:"imagePullPolicy"`
 	//+optional
 	ImagePullSecrets []string `json:"imagePullSecrets"`
 	//+optional

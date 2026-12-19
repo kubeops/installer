@@ -89,6 +89,8 @@ type ScannerSpec struct {
 	// +optional
 	License string `json:"license"`
 	// +optional
+	LicenseRoles LicenseRolesSpec `json:"licenseRoles"`
+	// +optional
 	Distro shared.DistroSpec `json:"distro"`
 	// +optional
 	ScanRequestTTLAfterFinished metav1.Duration  `json:"scanRequestTTLAfterFinished"`
