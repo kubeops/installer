@@ -95,6 +95,9 @@ rules:
   - rbac.authorization.k8s.io
   resources:
   - clusterroles
+  resourceNames:
+  - appscode:license-checker
+  - appscode:license-reader
   verbs:
   - patch
 ---
