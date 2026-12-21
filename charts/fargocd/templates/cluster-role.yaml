@@ -91,6 +91,15 @@ rules:
   # create is needed for chart CRDs too large for client-side apply, which
   # fargocd installs itself because Argo CD cannot (see ensureOversizedCRDs).
   - create
+- apiGroups:
+  - rbac.authorization.k8s.io
+  resources:
+  - clusterroles
+  resourceNames:
+  - appscode:license-checker
+  - appscode:license-reader
+  verbs:
+  - patch
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role

@@ -27,3 +27,7 @@ enableClusterRoles:
 annotations:
   "helm.sh/hook": pre-install,pre-upgrade
   "helm.sh/hook-delete-policy": before-hook-creation
+
+# Annotations on the license-checker and license-reader ClusterRoles, in place of annotations when set
+# e.g. "helm.sh/resource-policy": keep
+licenseRoleAnnotations: {}
