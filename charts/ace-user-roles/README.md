@@ -45,27 +45,28 @@ The command removes all the Kubernetes components associated with the chart and 
 
 The following table lists the configurable parameters of the `ace-user-roles` chart and their default values.
 
-|               Parameter                |         Description         |               Default                |
-|----------------------------------------|-----------------------------|--------------------------------------|
-| nameOverride                           | Overrides name template     | <code>""</code>                      |
-| fullnameOverride                       | Overrides fullname template | <code>""</code>                      |
-| enableClusterRoles.ace                 |                             | <code>false</code>                   |
-| enableClusterRoles.appcatalog          |                             | <code>false</code>                   |
-| enableClusterRoles.audit               |                             | <code>false</code>                   |
-| enableClusterRoles.catalog             |                             | <code>false</code>                   |
-| enableClusterRoles.cert-manager        |                             | <code>false</code>                   |
-| enableClusterRoles.kubedb-ui           |                             | <code>false</code>                   |
-| enableClusterRoles.kubedb              |                             | <code>false</code>                   |
-| enableClusterRoles.kubestash           |                             | <code>false</code>                   |
-| enableClusterRoles.kubevault           |                             | <code>false</code>                   |
-| enableClusterRoles.license-proxyserver |                             | <code>false</code>                   |
-| enableClusterRoles.metrics             |                             | <code>false</code>                   |
-| enableClusterRoles.prometheus          |                             | <code>false</code>                   |
-| enableClusterRoles.secrets-store       |                             | <code>false</code>                   |
-| enableClusterRoles.stash               |                             | <code>false</code>                   |
-| enableClusterRoles.virtual-secrets     |                             | <code>false</code>                   |
-| annotations.helm.sh/hook               |                             | <code>pre-install,pre-upgrade</code> |
-| annotations.helm.sh/hook-delete-policy |                             | <code>before-hook-creation</code>    |
+|               Parameter                |                                                                Description                                                                |               Default                |
+|----------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------|
+| nameOverride                           | Overrides name template                                                                                                                   | <code>""</code>                      |
+| fullnameOverride                       | Overrides fullname template                                                                                                               | <code>""</code>                      |
+| enableClusterRoles.ace                 |                                                                                                                                           | <code>false</code>                   |
+| enableClusterRoles.appcatalog          |                                                                                                                                           | <code>false</code>                   |
+| enableClusterRoles.audit               |                                                                                                                                           | <code>false</code>                   |
+| enableClusterRoles.catalog             |                                                                                                                                           | <code>false</code>                   |
+| enableClusterRoles.cert-manager        |                                                                                                                                           | <code>false</code>                   |
+| enableClusterRoles.kubedb-ui           |                                                                                                                                           | <code>false</code>                   |
+| enableClusterRoles.kubedb              |                                                                                                                                           | <code>false</code>                   |
+| enableClusterRoles.kubestash           |                                                                                                                                           | <code>false</code>                   |
+| enableClusterRoles.kubevault           |                                                                                                                                           | <code>false</code>                   |
+| enableClusterRoles.license-proxyserver |                                                                                                                                           | <code>false</code>                   |
+| enableClusterRoles.metrics             |                                                                                                                                           | <code>false</code>                   |
+| enableClusterRoles.prometheus          |                                                                                                                                           | <code>false</code>                   |
+| enableClusterRoles.secrets-store       |                                                                                                                                           | <code>false</code>                   |
+| enableClusterRoles.stash               |                                                                                                                                           | <code>false</code>                   |
+| enableClusterRoles.virtual-secrets     |                                                                                                                                           | <code>false</code>                   |
+| annotations.helm.sh/hook               |                                                                                                                                           | <code>pre-install,pre-upgrade</code> |
+| annotations.helm.sh/hook-delete-policy |                                                                                                                                           | <code>before-hook-creation</code>    |
+| licenseRoleAnnotations                 | Annotations on the license-checker and license-reader ClusterRoles, in place of annotations when set e.g. "helm.sh/resource-policy": keep | <code>{}</code>                      |
 
 
 Specify each parameter using the `--set key=value[,key=value]` argument to `helm upgrade -i`. For example:

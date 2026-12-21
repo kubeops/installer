@@ -29,5 +29,5 @@ annotations:
   "helm.sh/hook-delete-policy": before-hook-creation
 
 # Annotations on the license-checker and license-reader ClusterRoles, in place of annotations when set
-# licenseRoleAnnotations:
-#   "helm.sh/resource-policy": keep
+# e.g. "helm.sh/resource-policy": keep
+licenseRoleAnnotations: {}
