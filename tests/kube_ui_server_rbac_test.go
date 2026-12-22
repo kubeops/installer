@@ -50,7 +50,8 @@ func Test_KubeUIServerRBAC(t *testing.T) {
 		}
 	}
 
-	cmd := exec.Command("helm", "template", "kube-ui-server", chart,
+	cmd := exec.Command(
+		"helm", "template", "kube-ui-server", chart,
 		"--namespace", "kubeops",
 		"--api-versions", "monitoring.coreos.com/v1/ServiceMonitor",
 		"--api-versions", "admissionregistration.k8s.io/v1/ValidatingAdmissionPolicy",
