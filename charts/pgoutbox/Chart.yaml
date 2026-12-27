@@ -1,8 +1,8 @@
 apiVersion: v2
 description: PgOutbox by AppsCode
 name: pgoutbox
-version: v2026.7.10
-appVersion: v0.0.4
+version: v2026.12.24
+appVersion: v0.0.5
 kubeVersion: ">=1.26.0-0"
 annotations:
   charts.openshift.io/name: pgoutbox

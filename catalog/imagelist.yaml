@@ -11,7 +11,7 @@
 - ghcr.io/appscode/operator-shard-manager:v0.0.6
 - ghcr.io/appscode/panopticon:v0.0.24
 - ghcr.io/appscode/petset:v0.2.0
-- ghcr.io/appscode/pgoutbox:v0.0.4
+- ghcr.io/appscode/pgoutbox:v0.0.5
 - ghcr.io/appscode/scanner:v0.1.0
 - ghcr.io/appscode/sidekick:v0.0.17
 - ghcr.io/appscode/storage-metrics-server:v0.1.0
