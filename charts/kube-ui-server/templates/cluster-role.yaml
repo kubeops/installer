@@ -24,21 +24,20 @@ rules:
   resources:
   - helmrepositories
   verbs: ["get", "list", "watch"]
+# create is used to write the offline license Secret into the namespace named in
+# an addofflinelicenses request. RBAC cannot restrict create by name, so the
+# ValidatingAdmissionPolicy in admission-policy.yaml pins it to that Secret.
 - apiGroups:
   - ""
   resources:
   - secrets
-  verbs: ["create", "update", "patch", "get", "list", "watch"]
+  verbs: ["create", "get", "list", "watch"]
 - apiGroups:
   - ""
   resources:
-  - pods
-  verbs: ["deletecollection"]
-- apiGroups:
-  - ""
-  resources:
-  - configmaps
-  verbs: ["*"]
+  - secrets
+  resourceNames: ["license-proxyserver-licenses"]
+  verbs: ["patch"]
 - apiGroups:
   - ""
   resources:
@@ -48,21 +47,40 @@ rules:
   - '*'
   resources:
   - '*'
-  verbs:
-  # create used for raw REST query
-  - create
-  - get
-  - list
-  - watch
+  verbs: ["get", "list", "watch"]
+# objects kube-ui-server creates itself; REST queries are limited in code to
+# renderdashboards and dashboardgroups
+- apiGroups:
+  - authorization.k8s.io
+  resources:
+  - subjectaccessreviews
+  - localsubjectaccessreviews
+  verbs: ["create"]
+- apiGroups:
+  - scanner.appscode.com
+  resources:
+  - imagescanrequests
+  verbs: ["create"]
+- apiGroups:
+  - ui.openviz.dev
+  resources:
+  - dashboardgroups
+  verbs: ["create"]
 # ocm cluster claim
 - apiGroups:
   - cluster.open-cluster-management.io
   resources:
   - clusterclaims
-  verbs: ["get", "list", "watch", "create", "update", "patch"]
-# impersonate user for grafana dashboard calls
+  verbs: ["get", "list", "watch", "create"]
+- apiGroups:
+  - cluster.open-cluster-management.io
+  resources:
+  - clusterclaims
+  resourceNames: ["features.ace.info"]
+  verbs: ["patch"]
+# impersonate the caller for editormodels requests
 - apiGroups: [""]
-  resources: ["users", "groups", "serviceaccounts"]
+  resources: ["users", "groups"]
   verbs: ["impersonate"]
 # Can set "Impersonate-Extra-ace.appscode.com/org-id" header and the "Impersonate-Uid" header.
 - apiGroups: ["authentication.k8s.io"]

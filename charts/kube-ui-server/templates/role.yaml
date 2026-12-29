@@ -1,0 +1,41 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: {{ include "kube-ui-server.fullname" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "kube-ui-server.labels" . | nindent 4 }}
+rules:
+# user menus
+- apiGroups:
+  - ""
+  resources:
+  - configmaps
+  verbs: ["create", "patch", "delete"]
+# restart license-proxyserver pods after an offline license is added
+- apiGroups:
+  - ""
+  resources:
+  - pods
+  verbs: ["deletecollection"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: {{ include "kube-ui-server.fullname" . }}-ace-info
+  namespace: kube-public
+  labels:
+    {{- include "kube-ui-server.labels" . | nindent 4 }}
+rules:
+# cluster metadata
+- apiGroups:
+  - ""
+  resources:
+  - configmaps
+  verbs: ["create"]
+- apiGroups:
+  - ""
+  resources:
+  - configmaps
+  resourceNames: ["ace-info"]
+  verbs: ["patch"]
